@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biologia Visual: Divisão Celular</title>
+    
+    <!-- Google Fonts: Inter para alta legibilidade -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons (Ícones leves e modernos) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bio: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        cell: {
+                            membrane: '#3b82f6',
+                            nucleus: '#e879f9',
+                            chrom: '#1e293b'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para a visualização da célula */
+        .chromosome {
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+        
+        .cell-membrane {
+            transition: all 1s ease-in-out;
+        }
+
+        .spindle {
+            transition: opacity 0.5s ease;
+        }
+
+        .nuclear-membrane {
+            transition: opacity 0.8s ease;
+        }
+
+        /* Scroll suave */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Esconder scrollbar padrão mas permitir scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-bio-200 selection:text-bio-900">
+
+    <!-- Navegação Fixa -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all duration-300" id="navbar">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <i class="ph-fill ph-dna text-3xl text-bio-600"></i>
+                    <span class="font-bold text-xl tracking-tight text-slate-900">BioVisual</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="text-slate-600 hover:text-bio-600 font-medium transition-colors">Início</a>
+                    <a href="#mitose" class="text-slate-600 hover:text-bio-600 font-medium transition-colors">Mitose Interativa</a>
+                    <a href="#meiose" class="text-slate-600 hover:text-bio-600 font-medium transition-colors">Meiose</a>
+                    <a href="#quiz" class="px-4 py-2 bg-bio-600 text-white rounded-full font-medium hover:bg-bio-700 transition-colors shadow-lg shadow-bio-500/30">Quiz</a>
+                </div>
+                <!-- Menu Mobile Button -->
+                <button class="md:hidden text-slate-600" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                    <i class="ph ph-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-3">
+            <a href="#inicio" class="block text-slate-600">Início</a>
+            <a href="#mitose" class="block text-slate-600">Mitose</a>
+            <a href="#meiose" class="block text-slate-600">Meiose</a>
+            <a href="#quiz" class="block text-bio-600 font-bold">Quiz</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden relative">
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-bio-100 rounded-full blur-3xl opacity-50 z-0"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 bg-blue-100 rounded-full blur-3xl opacity-50 z-0"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-bio-100 text-bio-800 text-sm font-medium mb-6 animate-float">
+                    <span class="w-2 h-2 rounded-full bg-bio-500 mr-2"></span>
+                    Biologia Celular Básica
+                </div>
+                <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-6 leading-tight">
+                    Como a vida se <span class="text-transparent bg-clip-text bg-gradient-to-r from-bio-600 to-emerald-500">multiplica</span>.
+                </h1>
+                <p class="text-lg md:text-xl text-slate-600 mb-10 leading-relaxed">
+                    A divisão celular é o processo fundamental que permite o crescimento, a regeneração de tecidos e a reprodução. Explore as etapas da Mitose e entenda a complexidade da vida de forma simples.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#mitose" class="inline-flex justify-center items-center px-8 py-3 bg-slate-900 text-white rounded-lg font-semibold hover:bg-slate-800 transition-all transform hover:-translate-y-1 shadow-lg">
+                        Começar a Explorar
+                        <i class="ph-bold ph-arrow-down ml-2"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cards Conceituais -->
+            <div class="grid md:grid-cols-2 gap-6 mt-20">
+                <div class="bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 hover:border-bio-200 transition-all">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4 text-blue-600">
+                        <i class="ph-fill ph-copy text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Mitose</h3>
+                    <p class="text-slate-600">O processo onde uma célula mãe se divide em duas células filhas geneticamente <strong>idênticas</strong>. Essencial para crescimento e reparo.</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 hover:border-purple-200 transition-all">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4 text-purple-600">
+                        <i class="ph-fill ph-users-three text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Meiose</h3>
+                    <p class="text-slate-600">Divisão que reduz o número de cromossomos pela metade, criando células sexuais (gametas) geneticamente <strong>únicas</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Mitosis Section -->
+    <section id="mitose" class="py-20 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <h2 class="text-3xl font-bold text-slate-900">As Fases da Mitose</h2>
+                <p class="text-slate-600 mt-2">Clique nas etapas abaixo para visualizar o que acontece dentro da célula.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12 items-start">
+                
+                <!-- Controls/Explanation (Left Side) -->
+                <div class="w-full lg:w-1/3 space-y-4">
+                    <div class="space-y-2">
+                        <button onclick="setPhase('prophase')" id="btn-prophase" class="phase-btn w-full text-left p-4 rounded-xl border-2 transition-all duration-300 flex items-center gap-4 bg-bio-50 border-bio-500 ring-2 ring-bio-200">
+                            <div class="w-8 h-8 rounded-full bg-bio-100 text-bio-700 flex items-center justify-center font-bold">1</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Prófase</h4>
+                                <p class="text-sm text-slate-500">Condensação</p>
+                            </div>
+                        </button>
+
+                        <button onclick="setPhase('metaphase')" id="btn-metaphase" class="phase-btn w-full text-left p-4 rounded-xl border-2 border-slate-100 hover:border-slate-300 transition-all duration-300 flex items-center gap-4 bg-white">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">2</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Metáfase</h4>
+                                <p class="text-sm text-slate-500">Alinhamento</p>
+                            </div>
+                        </button>
+
+                        <button onclick="setPhase('anaphase')" id="btn-anaphase" class="phase-btn w-full text-left p-4 rounded-xl border-2 border-slate-100 hover:border-slate-300 transition-all duration-300 flex items-center gap-4 bg-white">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">3</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Anáfase</h4>
+                                <p class="text-sm text-slate-500">Separação</p>
+                            </div>
+                        </button>
+
+                        <button onclick="setPhase('telophase')" id="btn-telophase" class="phase-btn w-full text-left p-4 rounded-xl border-2 border-slate-100 hover:border-slate-300 transition-all duration-300 flex items-center gap-4 bg-white">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">4</div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Telófase</h4>
+                                <p class="text-sm text-slate-500">Divisão</p>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Description Box -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 mt-6 min-h-[140px]">
+                        <h4 class="text-lg font-bold text-bio-700 mb-2" id="phase-title">Prófase</h4>
+                        <p class="text-slate-700 leading-relaxed" id="phase-desc">
+                            A cromatina se condensa em cromossomos visíveis. A membrana nuclear começa a se desfazer e os centríolos migram para os polos opostos da célula.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Visualization (Right Side) -->
+                <div class="w-full lg:w-2/3 bg-slate-900 rounded-3xl p-8 flex items-center justify-center relative overflow-hidden shadow-2xl h-[500px]">
+                    <!-- Labels -->
+                    <div class="absolute top-4 left-4 text-white/50 text-xs font-mono">VISUALIZAÇÃO MICROSCÓPICA</div>
+                    
+                    <!-- SVG Cell Representation -->
+                    <svg viewBox="0 0 400 300" class="w-full h-full" id="cell-svg">
+                        <defs>
+                            <radialGradient id="grad-cell" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                                <stop offset="0%" style="stop-color:rgb(59, 130, 246);stop-opacity:0.2" />
+                                <stop offset="100%" style="stop-color:rgb(30, 58, 138);stop-opacity:0.1" />
+                            </radialGradient>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Cell Membrane -->
+                        <path id="membrane" d="M100,150 a100,100 0 1,0 200,0 a100,100 0 1,0 -200,0" fill="url(#grad-cell)" stroke="#3b82f6" stroke-width="3" class="cell-membrane"/>
+
+                        <!-- Nuclear Membrane (Visible in Prophase) -->
+                        <circle id="nucleus" cx="200" cy="150" r="70" fill="none" stroke="#e879f9" stroke-width="2" stroke-dasharray="5,5" class="nuclear-membrane opacity-100" />
+
+                        <!-- Spindle Fibers (Visible later) -->
+                        <g id="spindles" class="spindle opacity-0">
+                            <line x1="50" y1="150" x2="350" y2="150" stroke="#ffffff" stroke-width="1" stroke-opacity="0.3" />
+                            <line x1="50" y1="150" x2="350" y2="120" stroke="#ffffff" stroke-width="1" stroke-opacity="0.2" />
+                            <line x1="50" y1="150" x2="350" y2="180" stroke="#ffffff" stroke-width="1" stroke-opacity="0.2" />
+                            <circle cx="50" cy="150" r="5" fill="#fbbf24" /> <!-- Centriole L -->
+                            <circle cx="350" cy="150" r="5" fill="#fbbf24" /> <!-- Centriole R -->
+                        </g>
+
+                        <!-- Chromosomes -->
+                        <g id="chromosomes" filter="url(#glow)">
+                            <!-- Pair 1 -->
+                            <g class="chromosome" id="chrom1">
+                                <line x1="190" y1="130" x2="210" y2="150" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+                                <line x1="210" y1="130" x2="190" y2="150" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+                            </g>
+                            <!-- Pair 2 -->
+                            <g class="chromosome" id="chrom2">
+                                <line x1="180" y1="160" x2="200" y2="180" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                                <line x1="200" y1="160" x2="180" y2="180" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+                            </g>
+                             <!-- Pair 3 -->
+                             <g class="chromosome" id="chrom3">
+                                <line x1="200" y1="140" x2="220" y2="160" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+                                <line x1="220" y1="140" x2="200" y2="160" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section id="meiose" class="py-20 bg-slate-50 border-t border-slate-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-purple-600 font-bold tracking-wider text-sm uppercase">Comparativo</span>
+                <h2 class="text-3xl font-bold text-slate-900 mt-2">Mitose vs. Meiose</h2>
+                <p class="text-slate-600 mt-2">Entenda as diferenças fundamentais entre os dois processos.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="grid grid-cols-3 bg-slate-100 p-4 font-bold text-slate-700 text-sm md:text-base border-b border-slate-200">
+                    <div class="col-span-1">Característica</div>
+                    <div class="col-span-1 text-center text-bio-700">Mitose</div>
+                    <div class="col-span-1 text-center text-purple-700">Meiose</div>
+                </div>
+                
+                <!-- Row 1 -->
+                <div class="grid grid-cols-3 p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                    <div class="col-span-1 font-medium text-slate-900 text-sm">Função</div>
+                    <div class="col-span-1 text-center text-slate-600 text-sm">Crescimento e Reparo</div>
+                    <div class="col-span-1 text-center text-slate-600 text-sm">Reprodução Sexual</div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="grid grid-cols-3 p-4 border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                    <div class="col-span-1 font-medium text-slate-900 text-sm">Células Filhas</div>
+                    <div class="col-span-1 text-center text-slate-600 text-sm">2 Idênticas (Diplóides)</div>
+                    <div class="col-span-1 text-center text-slate-600 text-sm">4 Distintas (Haplóides)</div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="grid grid-cols-3 p-4 hover:bg-slate-50 transition-colors">
+                    <div class="col-span-1 font-medium text-slate-900 text-sm">Divisões</div>
+                    <div class="col-span-1 text-center text-slate-600 text-sm">1 Divisão</div>
+                    <div class="col-span-1 text-center text-slate-600 text-sm">2 Divisões Sucessivas</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section id="quiz" class="py-20 bg-white">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-slate-900">Teste seu Conhecimento</h2>
+                <p class="text-slate-600 mt-2">Responda rápido para fixar o conteúdo.</p>
+            </div>
+
+            <div id="quiz-container" class="space-y-6">
+                <!-- Pergunta 1 -->
+                <div class="quiz-item bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg text-slate-900 mb-4">1. Em qual fase os cromossomos se alinham no centro da célula?</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="checkAnswer(this, false)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">Prófase</button>
+                        <button onclick="checkAnswer(this, true)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">Metáfase</button>
+                        <button onclick="checkAnswer(this, false)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">Anáfase</button>
+                        <button onclick="checkAnswer(this, false)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">Telófase</button>
+                    </div>
+                    <p class="feedback hidden mt-3 text-sm font-semibold"></p>
+                </div>
+
+                <!-- Pergunta 2 -->
+                <div class="quiz-item bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg text-slate-900 mb-4">2. Qual é o resultado final da mitose?</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="checkAnswer(this, false)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">4 células haplóides</button>
+                        <button onclick="checkAnswer(this, true)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">2 células idênticas</button>
+                        <button onclick="checkAnswer(this, false)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">2 células diferentes</button>
+                        <button onclick="checkAnswer(this, false)" class="quiz-option text-left px-4 py-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">1 célula gigante</button>
+                    </div>
+                    <p class="feedback hidden mt-3 text-sm font-semibold"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white py-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <div class="flex justify-center items-center gap-2 mb-4">
+                <i class="ph-fill ph-dna text-2xl text-bio-500"></i>
+                <span class="font-bold text-xl">BioVisual</span>
+            </div>
+            <p class="text-slate-400 text-sm">Desenvolvido para fins educativos.</p>
+            <p class="text-slate-500 text-xs mt-8">© 2024 Projeto Educacional.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- Lógica da Visualização da Mitose ---
+        
+        const phaseData = {
+            prophase: {
+                title: "Prófase",
+                desc: "O DNA se condensa formando cromossomos visíveis. A membrana nuclear começa a desaparecer. Os centríolos movem-se para os lados opostos."
+            },
+            metaphase: {
+                title: "Metáfase",
+                desc: "Os cromossomos atingem a condensação máxima e alinham-se no 'equador' da célula (placa metafásica). Fibras do fuso se ligam a eles."
+            },
+            anaphase: {
+                title: "Anáfase",
+                desc: "As cromátides irmãs são separadas e puxadas para os polos opostos da célula pelas fibras do fuso. A célula começa a se alongar."
+            },
+            telophase: {
+                title: "Telófase",
+                desc: "Os cromossomos chegam aos polos e começam a descondensar. Novas membranas nucleares se formam. A citocinese (divisão do citoplasma) inicia."
+            }
+        };
+
+        function setPhase(phase) {
+            // Atualiza Texto
+            document.getElementById('phase-title').innerText = phaseData[phase].title;
+            document.getElementById('phase-desc').innerText = phaseData[phase].desc;
+
+            // Atualiza Botões (Estilo Ativo)
+            const buttons = document.querySelectorAll('.phase-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-bio-50', 'border-bio-500', 'ring-2', 'ring-bio-200');
+                btn.classList.add('bg-white', 'border-slate-100');
+            });
+            
+            const activeBtn = document.getElementById(`btn-${phase}`);
+            activeBtn.classList.remove('bg-white', 'border-slate-100');
+            activeBtn.classList.add('bg-bio-50', 'border-bio-500', 'ring-2', 'ring-bio-200');
+
+            // Atualiza SVG (Animação)
+            updateSVG(phase);
+        }
+
+        function updateSVG(phase) {
+            const membrane = document.getElementById('membrane');
+            const nucleus = document.getElementById('nucleus');
+            const spindles = document.getElementById('spindles');
+            const chrom1 = document.getElementById('chrom1');
+            const chrom2 = document.getElementById('chrom2');
+            const chrom3 = document.getElementById('chrom3');
+
+            // Reset básico
+            membrane.setAttribute('d', 'M100,150 a100,100 0 1,0 200,0 a100,100 0 1,0 -200,0'); // Círculo
+            
+            if (phase === 'prophase') {
+                // Núcleo visível, cromossomos bagunçados
+                nucleus.classList.remove('opacity-0');
+                spindles.classList.add('opacity-0');
+                
+                setTransform(chrom1, 'translate(190, 130) rotate(15)');
+                setTransform(chrom2, 'translate(180, 160) rotate(-10)');
+                setTransform(chrom3, 'translate(200, 140) rotate(45)');
+            } 
+            else if (phase === 'metaphase') {
+                // Núcleo some, fuso aparece, alinhamento vertical
+                nucleus.classList.add('opacity-0');
+                spindles.classList.remove('opacity-0');
+
+                setTransform(chrom1, 'translate(200, 100) rotate(0)'); // Topo
+                setTransform(chrom2, 'translate(200, 150) rotate(0)'); // Meio
+                setTransform(chrom3, 'translate(200, 200) rotate(0)'); // Fundo
+            } 
+            else if (phase === 'anaphase') {
+                // Célula estica, cromossomos separam (Simulado aqui movendo o grupo inteiro para a esquerda/direita para simplificar o SVG sem duplicar elementos complexos via JS puro, visualmente funciona como separação)
+                nucleus.classList.add('opacity-0');
+                spindles.classList.remove('opacity-0');
+                
+                // Alongar célula
+                membrane.setAttribute('d', 'M70,150 a100,100 0 0,0 200,0 l60,0 a100,100 0 0,0 -200,0 z'); // Elipse alongada
+                
+                // Na anáfase real eles separam. Aqui, simularemos afastamento visual
+                setTransform(chrom1, 'translate(100, 100) rotate(-20)'); 
+                setTransform(chrom2, 'translate(300, 150) rotate(20)');
+                setTransform(chrom3, 'translate(100, 200) rotate(-20)');
+            } 
+            else if (phase === 'telophase') {
+                // Formato de "8", núcleos reaparecem
+                nucleus.classList.remove('opacity-0'); // Simplificação: volta um núcleo (didático)
+                spindles.classList.add('opacity-0');
+
+                // Formato de divisão
+                membrane.setAttribute('d', 'M50,150 a80,80 0 1,0 160,0 a10,10 0 0,1 -20,0 a80,80 0 1,0 -140,0'); 
+                
+                setTransform(chrom1, 'translate(90, 150) scale(0.7)');
+                setTransform(chrom2, 'translate(310, 150) scale(0.7)');
+                setTransform(chrom3, 'translate(90, 180) scale(0)'); // Esconder um
+            }
+        }
+
+        // Helper para SVG transforms já que SVG não aceita classes Tailwind para x/y diretos facilmente
+        function setTransform(el, val) {
+            // Em SVG puro, teríamos que manipular atributos x1, y1. 
+            // Para simplificar, estamos aplicando transform CSS no elemento SVG Group <g>
+            // Mas as coordenadas originais x1/y1 interferem.
+            // Para este demo, usaremos uma abordagem simplificada via classes CSS ou estilos inline se necessário.
+            // A abordagem mais limpa aqui é atualizar o atributo 'transform' do SVG.
+            
+            // Nota: Para simplificar a animação visual, a lógica acima altera posições relativas.
+            // Para uma implementação perfeita, precisaríamos recalcular as coordenadas das linhas.
+            // Vamos usar uma abordagem visual "hacky" mas efetiva para o SVG estático:
+            
+            // Reset transforms
+            el.style.transform = "";
+            
+            if(el.id === 'chrom1') {
+                if(document.getElementById('phase-title').innerText === 'Metáfase') el.style.transform = "translate(0px, 10px)";
+                if(document.getElementById('phase-title').innerText === 'Anáfase') el.style.transform = "translate(-60px, 0px)";
+                if(document.getElementById('phase-title').innerText === 'Telófase') el.style.transform = "translate(-80px, 0px) scale(0.8)";
+            }
+            if(el.id === 'chrom2') {
+                if(document.getElementById('phase-title').innerText === 'Metáfase') el.style.transform = "translate(0px, 0px)";
+                if(document.getElementById('phase-title').innerText === 'Anáfase') el.style.transform = "translate(60px, 0px)";
+                if(document.getElementById('phase-title').innerText === 'Telófase') el.style.transform = "translate(80px, 0px) scale(0.8)";
+            }
+            if(el.id === 'chrom3') {
+                if(document.getElementById('phase-title').innerText === 'Metáfase') el.style.transform = "translate(0px, -10px)";
+                if(document.getElementById('phase-title').innerText === 'Anáfase') el.style.transform = "translate(-60px, 20px)";
+                if(document.getElementById('phase-title').innerText === 'Telófase') el.style.transform = "translate(-80px, 20px) scale(0.8)";
+            }
+        }
+
+        // --- Lógica do Quiz ---
+        function checkAnswer(btn, isCorrect) {
+            const parent = btn.parentElement;
+            const feedback = parent.nextElementSibling;
+            
+            // Desabilita botões irmãos
+            const siblings = parent.querySelectorAll('button');
+            siblings.forEach(s => s.disabled = true);
+
+            if (isCorrect) {
+                btn.classList.remove('bg-white', 'text-slate-700');
+                btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                feedback.innerText = "Correto! Muito bem.";
+                feedback.classList.remove('hidden', 'text-red-600');
+                feedback.classList.add('text-green-600');
+            } else {
+                btn.classList.remove('bg-white', 'text-slate-700');
+                btn.classList.add('bg-red-50', 'border-red-500', 'text-red-800');
+                feedback.innerText = "Incorreto. Tente revisar a seção acima!";
+                feedback.classList.remove('hidden', 'text-green-600');
+                feedback.classList.add('text-red-600');
+            }
+        }
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 10) {
+                nav.classList.add('shadow-md');
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
+    </script>
+</body>
+</html>
